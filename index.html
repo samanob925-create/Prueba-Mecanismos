@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de HTML con Firebase</title>
+</head>
+<body>
+    <h1>Registro de Usuarios</h1>
+    <input type="text" id="username" placeholder="Ingrese un nombre de usuario">
+    <button onclick="guardar()">Guardar registro</button>
+
+    <button onclick="mostrar()">Mostrar registros</button>
+    
+    <hr>
+    <div id="resultados"></div>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js';
+        import {getFirestore, collection, addDoc, getDocs} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
+        import { getDatabase } from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js';
+
+        const firebaseConfig = {
+        apiKey: "AIzaSyDaNpUr1ADcTjG8yDPucAKFMrhRO3hPkMM",
+        authDomain: "pruebatssac-458e3.firebaseapp.com",
+        projectId: "pruebatssac-458e3",
+        storageBucket: "pruebatssac-458e3.firebasestorage.app",
+        messagingSenderId: "1036118018570",
+        appId: "1:1036118018570:web:08b1ee5d974af7e795adf3"
+        };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.guardar = async function() {
+        const username = document.getElementById('username').value;
+        if (username) {
+            try {
+                await addDoc(collection(db, 'usuarios'), { nombre: username });
+                alert('Registro guardado exitosamente');
+            } catch (error) {
+                console.error('Error al guardar el registro:', error);
+            }
+        } else {
+            alert('Por favor, ingrese un nombre de usuario');
+        }
+    };
+    window.mostrar = async function() {
+        const resultadosDiv = document.getElementById('resultados');
+        resultadosDiv.innerHTML = ''; // Limpiar resultados anteriores
+        try {
+            const querySnapshot = await getDocs(collection(db, 'usuarios'));
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const p = document.createElement('p');
+                p.textContent = `ID: ${doc.id}, Nombre: ${data.nombre}`;
+                resultadosDiv.appendChild(p);
+            });
+        } catch (error) {
+            console.error('Error al obtener los registros:', error);
+        }
+    };
+
+
+</script>
+
+
+</body>
+</html>
